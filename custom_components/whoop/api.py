@@ -70,23 +70,20 @@ class WhoopApiClient:
                 params=params,
                 timeout=DEFAULT_TIMEOUT,
             ) as response:
-                response_text_for_error = await response.text()
                 response.raise_for_status()
                 data = await response.json(content_type=None)
                 _LOGGER.debug("API Response for %s: Successful", url)
                 return data
         except ClientResponseError as err:
             _LOGGER.error(
-                "API request to %s failed: %s (status: %s), body: %s",
+                "API request to %s failed: %s (status: %s)",
                 url,
                 err.message,
                 err.status,
-                response_text_for_error,
             )
             if err.status == 401:
                 raise WhoopUnauthorized(
-                    f"401 from {path}: "
-                    f"{response_text_for_error.strip() or err.message}"
+                    f"401 from {path}: {err.message}"
                 ) from err
             if err.status == 429:
                 raise UpdateFailed(f"Rate limit exceeded: {err.message}") from err
@@ -152,10 +149,6 @@ class WhoopApiClient:
                 and isinstance(response_data.get("records"), list)
                 and response_data["records"]
             ):
-                _LOGGER.debug(
-                    "get_latest_sleep: Returning latest_record: %s",
-                    response_data["records"][0],
-                )
                 return response_data["records"][0]
             _LOGGER.debug(
                 "No records found in get_latest_sleep response or records not a list."

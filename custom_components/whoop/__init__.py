@@ -194,7 +194,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 api_client.get_latest_workout(),
                 return_exceptions=True,
             )
-            _LOGGER.debug("asyncio.gather results: %s", results)
 
             keys = [
                 "profile",
